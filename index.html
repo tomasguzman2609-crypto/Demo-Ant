@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventFinder & Cost Estimator</title>
+    <meta name="description" content="Busca conciertos y eventos musicales y calcula el costo total estimado de entradas, transporte y estadía desde tu ubicación en tiempo real.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" id="main-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 18V5L21 3V16" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="6" cy="18" r="3" stroke="url(#logo-grad)" stroke-width="2"/>
+                    <circle cx="18" cy="16" r="3" stroke="url(#logo-grad)" stroke-width="2"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="3" y1="3" x2="21" y2="18" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#8b5cf6" />
+                            <stop offset="100%" stop-color="#ec4899" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                EventFinder
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#" class="active" id="nav-events">Conciertos</a></li>
+                    <li><a href="#estimator" id="nav-estimator">Estimador de Costos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Encuentra tu próximo concierto y calcula el <span>costo real</span></h1>
+        <p>Selecciona tu evento favorito, activa tu geolocalización y conoce exactamente cuánto te costará asistir (viaje, entradas y hospedaje) desde donde estás.</p>
+        
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <input type="text" id="search-bar" class="search-input" placeholder="Buscar por artista, banda o ciudad...">
+            <select id="genre-filter" class="filter-select">
+                <option value="all">Todos los géneros</option>
+                <option value="Rock">Rock</option>
+                <option value="Pop">Pop</option>
+                <option value="Electronica">Electrónica</option>
+                <option value="Reggaeton">Reggaetón</option>
+                <option value="Indie">Indie</option>
+            </select>
+            <button id="search-btn" class="search-btn">Buscar</button>
+        </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main>
+        <!-- Events Catalogue -->
+        <section class="events-section">
+            <h2>Próximos Conciertos</h2>
+            <div class="events-grid" id="events-container">
+                <!-- Concert cards will be injected dynamically by app.js -->
+            </div>
+        </section>
+
+        <!-- Estimator Panel -->
+        <section id="estimator" class="estimator-card">
+            <div class="estimator-header">
+                <h3 class="estimator-title">Estimador de Costos</h3>
+            </div>
+            
+            <div id="estimator-content">
+                <!-- If no event is selected, show prompt -->
+                <div class="no-event-selected" id="no-selection-prompt">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 1rem; color: var(--accent-purple);">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                    <p>Selecciona un concierto de la lista para calcular el costo del viaje.</p>
+                </div>
+                
+                <!-- Calculation Form (Hidden initially, shown when event selected) -->
+                <div class="estimator-form" id="calculation-form" style="display: none;">
+                    <div class="location-box">
+                        <div class="location-status" id="geo-status">📍 Ubicación: Desconocida</div>
+                        <button id="geo-btn" class="location-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            Detectar mi Ubicación
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ticket-zone">Zona de Entrada</label>
+                        <select id="ticket-zone" class="estimator-select">
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transport-mode">Medio de Transporte</label>
+                        <select id="transport-mode" class="estimator-select">
+                            <option value="car">Vehículo Propio (Combustible/Peajes)</option>
+                            <option value="uber">Uber / Taxi Privado</option>
+                            <option value="bus">Autobús de Larga Distancia</option>
+                            <option value="flight">Vuelo Comercial (Para distancias > 400km)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stay-nights">Noches de Hospedaje (Opcional)</label>
+                        <select id="stay-nights" class="estimator-select">
+                            <option value="0">Sin Hospedaje (Regreso el mismo día)</option>
+                            <option value="1">1 Noche (Hotel Básico)</option>
+                            <option value="2">2 Noches (Fin de semana completo)</option>
+                        </select>
+                    </div>
+
+                    <div class="budget-breakdown">
+                        <div class="breakdown-row">
+                            <span>Distancia Estimada:</span>
+                            <span id="distance-val">- km</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Entrada:</span>
+                            <span id="cost-ticket">$0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Transporte:</span>
+                            <span id="cost-transport">$0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Alojamiento:</span>
+                            <span id="cost-stay">$0</span>
+                        </div>
+                        <div class="breakdown-row total">
+                            <span>Total Estimado:</span>
+                            <span id="cost-total">$0</span>
+                        </div>
+                    </div>
+                    <a id="buy-tickets-btn" href="#" target="_blank" class="search-btn" style="text-align: center; text-decoration: none; display: block; margin-top: 1.5rem; background: var(--gradient-cyan-purple);">Comprar Entradas Oficiales</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 EventFinder. Desarrollado con tecnología premium.</p>
+    </footer>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
