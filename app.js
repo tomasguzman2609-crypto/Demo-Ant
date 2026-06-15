@@ -1,10 +1,10 @@
-// DATA REAL: Conciertos oficialmente confirmados en Sudamérica
+// DATA REAL: Conciertos en Sudamérica (los pasados se filtran automáticamente)
 const CONCERTS = [
     {
         id: 1,
         title: "Oasis - Live '25 Tour",
         genre: "Rock",
-        date: "2025-11-15",
+        date: "2025-11-15", // Concierto pasado: será filtrado
         city: "Buenos Aires, Argentina",
         venue: "Estadio River Plate",
         lat: -34.5453,
@@ -24,7 +24,7 @@ const CONCERTS = [
         id: 2,
         title: "Ed Sheeran - Loop Tour",
         genre: "Pop",
-        date: "2026-11-21",
+        date: "2026-11-21", // Concierto futuro
         city: "Santiago, Chile",
         venue: "Estadio Bicentenario de La Florida",
         lat: -33.5222,
@@ -39,8 +39,70 @@ const CONCERTS = [
         },
         ticketProvider: "Ticketmaster Chile",
         purchaseUrl: "https://www.ticketmaster.cl/event/ed-sheeran-santiago"
+    },
+    {
+        id: 3,
+        title: "Coldplay - Music of the Spheres Tour",
+        genre: "Rock",
+        date: "2026-09-12", // Concierto futuro
+        city: "Buenos Aires, Argentina",
+        venue: "Estadio River Plate",
+        lat: -34.5453,
+        lng: -58.4498,
+        image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",
+        tickets: {
+            "Platea Alta": 90,
+            "Campo General": 120,
+            "Platea Media Preferencial": 180,
+            "Campo Delantero": 220
+        },
+        ticketProvider: "AllAccess Argentina",
+        purchaseUrl: "https://www.allaccess.com.ar/"
+    },
+    {
+        id: 4,
+        title: "Shakira - Las Mujeres Ya No Lloran Tour",
+        genre: "Pop",
+        date: "2026-10-05", // Concierto futuro
+        city: "Bogotá, Colombia",
+        venue: "Estadio El Campín",
+        lat: 4.6458,
+        lng: -74.0775,
+        image: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=600&q=80",
+        tickets: {
+            "Norte Alta": 85,
+            "Oriental Baja": 130,
+            "Occidental Alta": 175,
+            "Cancha VIP": 230
+        },
+        ticketProvider: "TuBoleta Colombia",
+        purchaseUrl: "https://www.tuboleta.com/"
+    },
+    {
+        id: 5,
+        title: "Dua Lipa - Radical Optimism Tour",
+        genre: "Pop",
+        date: "2026-12-05", // Concierto futuro
+        city: "São Paulo, Brasil",
+        venue: "Allianz Parque",
+        lat: -23.5275,
+        lng: -46.6786,
+        image: "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=600&q=80",
+        tickets: {
+            "Cadeira Superior": 95,
+            "Pista Comum": 140,
+            "Cadeira Inferior": 165,
+            "Pista Premium": 250
+        },
+        ticketProvider: "Ticketmaster Brasil",
+        purchaseUrl: "https://www.ticketmaster.com.br/"
     }
 ];
+
+// INITIALIZE SUPABASE CLIENT
+const supabaseUrl = "https://udbiqqxaeifksdqaltau.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkYmlxcXhhZWlma3NkcWFsdGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MjQ0MTUsImV4cCI6MjA5NzEwMDQxNX0.yuN4geQYwxX1t8p5wo5XvWTQr9UlZNmCbNx9PJY6Olg";
+const supabase = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
 
 // STATE MANAGEMENT
 let selectedEvent = null;
@@ -68,9 +130,19 @@ const costStay = document.getElementById("cost-stay");
 const costTotal = document.getElementById("cost-total");
 const buyTicketsBtn = document.getElementById("buy-tickets-btn");
 
+// Helper para obtener solo conciertos futuros
+function getFutureConcerts() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return CONCERTS.filter(event => {
+        const eventDate = new Date(event.date + "T00:00:00");
+        return eventDate >= today;
+    });
+}
+
 // INITIALIZE APP
 document.addEventListener("DOMContentLoaded", () => {
-    renderEvents(CONCERTS);
+    renderEvents(getFutureConcerts());
     setupEventListeners();
 });
 
@@ -87,13 +159,20 @@ function setupEventListeners() {
     ticketZoneSelect.addEventListener("change", updateCalculations);
     transportModeSelect.addEventListener("change", updateCalculations);
     stayNightsSelect.addEventListener("change", updateCalculations);
+
+    // Formulario de Registro Supabase
+    const signupForm = document.getElementById("signup-form");
+    if (signupForm) {
+        signupForm.addEventListener("submit", handleSignup);
+    }
 }
+
 
 // Render Event Catalogue
 function renderEvents(events) {
     eventsContainer.innerHTML = "";
     if (events.length === 0) {
-        eventsContainer.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary);">No se encontraron eventos que coincidan con la búsqueda.</p>`;
+        eventsContainer.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-secondary);">No se encontraron eventos futuros que coincidan con la búsqueda.</p>`;
         return;
     }
 
@@ -127,7 +206,7 @@ function handleSearch() {
     const query = searchBar.value.toLowerCase().trim();
     const genre = genreFilter.value;
 
-    const filtered = CONCERTS.filter(event => {
+    const filtered = getFutureConcerts().filter(event => {
         const matchesQuery = event.title.toLowerCase().includes(query) || 
                              event.city.toLowerCase().includes(query) ||
                              event.venue.toLowerCase().includes(query);
@@ -137,6 +216,7 @@ function handleSearch() {
 
     renderEvents(filtered);
 }
+
 
 // Select Event for Estimations
 function selectEvent(event, cardElement) {
@@ -284,3 +364,55 @@ function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('es-ES', options);
 }
+
+// Manejar el registro con Supabase
+async function handleSignup(e) {
+    e.preventDefault();
+    const nombreInput = document.getElementById("signup-nombre");
+    const emailInput = document.getElementById("signup-email");
+    const messageDiv = document.getElementById("signup-message");
+    const submitBtn = e.target.querySelector(".signup-submit-btn");
+
+    if (!nombreInput || !emailInput || !messageDiv) return;
+
+    const nombre = nombreInput.value.trim();
+    const email = emailInput.value.trim();
+
+    messageDiv.className = "signup-message";
+    messageDiv.textContent = "Registrando...";
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.7";
+    }
+
+    try {
+        if (!supabase) {
+            throw new Error("El cliente de Supabase no está disponible. Asegúrate de tener conexión a Internet y que el SDK se cargue correctamente.");
+        }
+
+        const { data, error } = await supabase
+            .from('signups')
+            .insert([
+                { nombre: nombre, email: email, fuente: 'EventFinder Web' }
+            ]);
+
+        if (error) throw error;
+
+        // Éxito
+        messageDiv.className = "signup-message success";
+        messageDiv.textContent = "¡Te has registrado con éxito!";
+        nombreInput.value = "";
+        emailInput.value = "";
+    } catch (err) {
+        console.error("Error al registrar en Supabase:", err);
+        messageDiv.className = "signup-message error";
+        messageDiv.textContent = `Error: ${err.message || 'No se pudo completar el registro'}`;
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = "1";
+        }
+    }
+}
+

@@ -148,12 +148,31 @@
         </section>
     </main>
 
+    <!-- Newsletter / Signup Section (Supabase Integration) -->
+    <section class="signup-section">
+        <div class="signup-container">
+            <div class="signup-info">
+                <h2>¿Quieres enterarte de nuevos conciertos?</h2>
+                <p>Únete a nuestra newsletter de eventos y recibe estimaciones personalizadas a tu correo.</p>
+            </div>
+            <form id="signup-form" class="signup-form">
+                <input type="text" id="signup-nombre" placeholder="Nombre" required class="signup-input">
+                <input type="email" id="signup-email" placeholder="Correo electrónico" required class="signup-input">
+                <button type="submit" class="signup-submit-btn">Registrarme</button>
+            </form>
+            <div id="signup-message" class="signup-message"></div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer>
         <p>&copy; 2026 EventFinder. Desarrollado con tecnología premium.</p>
     </footer>
 
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- App Logic -->
     <script src="app.js"></script>
 </body>
 </html>
+
